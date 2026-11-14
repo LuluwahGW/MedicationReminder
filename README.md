@@ -110,6 +110,10 @@ docker run -p 8000:8000 -e SECRET_KEY=$(python -c "import secrets;print(secrets.
    to a local SQLite file, which may be wiped on redeploy.
 4. Run, then Deploy. Make sure the deployment also has `SECRET_KEY` and `DATABASE_URL`.
 
+Notes: `backend/requirements.txt` is the source of truth for dependencies. `pyproject.toml`,
+`uv.lock`, `.replit`, `replit.md` and `scripts/post-merge.sh` are maintained by Replit for
+deployment; keep the security floors in `requirements.txt` and `pyproject.toml` in step.
+
 ## Tests
 
 ```bash
