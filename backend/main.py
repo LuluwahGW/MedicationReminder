@@ -6,6 +6,8 @@ from fastapi import FastAPI, Depends, HTTPException, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security.oauth2 import OAuth2PasswordRequestForm
 from fastapi.staticfiles import StaticFiles
+from starlette.datastructures import Headers
+from starlette.exceptions import HTTPException as StarletteHTTPException
 from sqlalchemy.orm import Session
 
 import database_utilis_related.models as models
@@ -51,7 +53,17 @@ def _csv_env(name: str, default: list[str]) -> list[str]:
 # Browser origins allowed to call the API. Local dev defaults; set CORS_ORIGINS on the
 # host (comma-separated, e.g. your Lovable site URL) to allow a deployed frontend.
 # CORS_ORIGIN_REGEX optionally matches many origins (e.g. Lovable preview URLs).
-origins = _csv_env("CORS_ORIGINS", ["http://127.0.0.1:5500", "http://localhost:5500"])
+origins = _csv_env(
+    "CORS_ORIGINS",
+    [
+        "http://127.0.0.1:5500",  # VS Code Live Server (archived vanilla frontend)
+        "http://localhost:5500",
+        "http://localhost:8080",  # Vite dev server (frontend/)
+        "http://127.0.0.1:8080",
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+)
 
 app.add_middleware(
     CORSMiddleware,
@@ -102,16 +114,31 @@ def read_current_user(current_user: models.User = Depends(get_current_user)):
     return {"id": current_user.id, "email": current_user.email, "name": current_user.name}
 
 
-# Optionally serve a bundled frontend from the same app. Point FRONTEND_DIR at a folder
-# containing index.html (e.g. archive/frontend-vanilla) to turn it on. The default folder
-# no longer exists (the vanilla frontend is archived), so the backend runs as an API only.
-# Mounted last so every API route above takes precedence over static files.
-FRONTEND_DIR = Path(os.getenv("FRONTEND_DIR") or Path(__file__).resolve().parent.parent / "frontend")
+# Serve the built React frontend (backend/static, produced by scripts/build-frontend.sh) from
+# the same app, so the site and the API share one URL and need no CORS. Set FRONTEND_DIR to
+# serve a different folder with an index.html (e.g. archive/frontend-vanilla). If the folder has
+# no index.html the app is API only. Mounted last so every API route above takes precedence.
+class SPAStaticFiles(StaticFiles):
+    """Static files that fall back to index.html for client-side routes (e.g. /dashboard)."""
+
+    async def get_response(self, path, scope):
+        try:
+            return await super().get_response(path, scope)
+        except StarletteHTTPException as exc:
+            # Only browser page loads (Accept: text/html) for page-like URLs fall back; API
+            # clients and a missing /assets/x.js still get a real 404.
+            wants_html = "text/html" in Headers(scope=scope).get("accept", "")
+            if exc.status_code == 404 and wants_html and "." not in Path(path).name:
+                return await super().get_response("index.html", scope)
+            raise
+
+
+FRONTEND_DIR = Path(os.getenv("FRONTEND_DIR") or Path(__file__).resolve().parent / "static")
 if not FRONTEND_DIR.is_absolute():
     FRONTEND_DIR = (Path.cwd() / FRONTEND_DIR).resolve()
 
-if FRONTEND_DIR.is_dir():
-    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+if (FRONTEND_DIR / "index.html").is_file():
+    app.mount("/", SPAStaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
 else:
     @app.get("/", tags=["Health"], include_in_schema=False)
     def api_root():

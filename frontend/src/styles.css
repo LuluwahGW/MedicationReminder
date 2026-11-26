@@ -1,0 +1,177 @@
+/*
+ * Tailwind v4 entry. Keep every @import in this top block. Web fonts load via <link> in __root.tsx.
+ */
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-glow: var(--glow);
+  --color-blush: var(--blush);
+  --color-blush-soft: var(--blush-soft);
+  --color-blush-foreground: var(--blush-foreground);
+  --color-band: var(--band);
+  --color-band-foreground: var(--band-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-pill-1: var(--pill-1);
+  --color-pill-2: var(--pill-2);
+  --color-pill-3: var(--pill-3);
+  --color-pill-4: var(--pill-4);
+  --color-pill-5: var(--pill-5);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --shadow-soft: var(--shadow-soft-value);
+  --shadow-lift: var(--shadow-lift-value);
+}
+
+/* Lavender & blush palette (from the user's prototype): mist lilac, deep lavender, blush pink, plum ink */
+:root {
+  --radius: 0.875rem;
+  --background: oklch(0.973 0.008 301.4);
+  --foreground: oklch(0.287 0.029 293.1);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.287 0.029 293.1);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.287 0.029 293.1);
+  --primary: oklch(0.531 0.08 293.4);
+  --primary-foreground: oklch(0.985 0.005 300);
+  --primary-soft: oklch(0.929 0.019 299.1);
+  --glow: oklch(0.836 0.073 5.9);
+  --blush: oklch(0.836 0.073 5.9);
+  --blush-soft: oklch(0.949 0.023 4.5);
+  --blush-foreground: oklch(0.42 0.09 5);
+  --band: oklch(0.636 0.063 293.3);
+  --band-foreground: oklch(0.985 0.005 300);
+  --secondary: oklch(0.945 0.015 299);
+  --secondary-foreground: oklch(0.4 0.07 293);
+  --muted: oklch(0.95 0.01 299);
+  --muted-foreground: oklch(0.52 0.03 293);
+  --accent: oklch(0.929 0.019 299.1);
+  --accent-foreground: oklch(0.4 0.07 293);
+  --success: oklch(0.62 0.11 160);
+  --success-soft: oklch(0.95 0.035 160);
+  --destructive: oklch(0.577 0.2 22);
+  --destructive-foreground: oklch(0.985 0 0);
+  --border: oklch(0.91 0.016 299);
+  --input: oklch(0.89 0.02 299);
+  --ring: oklch(0.531 0.08 293.4);
+  --pill-1: oklch(0.86 0.13 90);
+  --pill-2: oklch(0.8 0.1 350);
+  --pill-3: oklch(0.72 0.1 165);
+  --pill-4: oklch(0.75 0.09 250);
+  --pill-5: oklch(0.78 0.1 40);
+  --chart-1: oklch(0.531 0.08 293.4);
+  --chart-2: oklch(0.836 0.073 5.9);
+  --chart-3: oklch(0.287 0.029 293.1);
+  --chart-4: oklch(0.72 0.1 165);
+  --chart-5: oklch(0.86 0.13 90);
+  --sidebar: oklch(0.973 0.008 301.4);
+  --sidebar-foreground: oklch(0.287 0.029 293.1);
+  --sidebar-primary: oklch(0.531 0.08 293.4);
+  --sidebar-primary-foreground: oklch(0.985 0.005 300);
+  --sidebar-accent: oklch(0.929 0.019 299.1);
+  --sidebar-accent-foreground: oklch(0.4 0.07 293);
+  --sidebar-border: oklch(0.91 0.016 299);
+  --sidebar-ring: oklch(0.531 0.08 293.4);
+
+  --gradient-calm: radial-gradient(110% 70% at 0% 0%, oklch(0.93 0.03 299) 0%, transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, oklch(0.95 0.03 5) 0%, transparent 55%);
+  --gradient-band: linear-gradient(160deg, oklch(0.6 0.07 293) 0%, oklch(0.68 0.06 300) 60%, oklch(0.76 0.06 330) 100%);
+  --shadow-soft-value: 0 1px 2px oklch(0.287 0.029 293.1 / 0.05), 0 10px 28px -14px oklch(0.531 0.08 293.4 / 0.28);
+  --shadow-lift-value: 0 28px 60px -24px oklch(0.4 0.08 293 / 0.45);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+  }
+}
+
+@utility bg-calm {
+  background-image: var(--gradient-calm);
+}
+
+@utility bg-band {
+  background-image: var(--gradient-band);
+}
+
+/* Organic blush blob from the prototype, gently morphing */
+@utility blob {
+  border-radius: 58% 42% 55% 45% / 52% 48% 52% 48%;
+  animation: blob-morph 14s ease-in-out infinite;
+}
+
+@keyframes blob-morph {
+  0%, 100% { border-radius: 58% 42% 55% 45% / 52% 48% 52% 48%; }
+  33% { border-radius: 45% 55% 42% 58% / 58% 45% 55% 42%; }
+  66% { border-radius: 52% 48% 60% 40% / 44% 56% 44% 56%; }
+}
+
+@utility pulse-dot {
+  animation: pulse-dot 2.4s ease-in-out infinite;
+}
+
+@keyframes pulse-dot {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--glow) 70%, transparent); }
+  50% { box-shadow: 0 0 0 8px color-mix(in oklab, var(--glow) 0%, transparent); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot, .blob { animation: none; }
+}

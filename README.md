@@ -2,8 +2,10 @@
 
 A full-stack medication management app: a **FastAPI + SQLAlchemy** REST API with JWT
 authentication for users, medications, reminders, and caregiver–patient links, plus a
-separate frontend that consumes the API. The current frontend is built with Lovable; the
-original vanilla HTML/JS frontend is kept in `archive/frontend-vanilla/`.
+React frontend (built with Lovable). Everything lives in this repository: the API in
+`backend/` and the web app source in `frontend/`. The backend can also serve the built web app
+on the same URL as the API (see Getting started). The original vanilla HTML/JS frontend is
+kept in `archive/frontend-vanilla/`.
 
 ![status](https://github.com/LuluwahGW/MedicationReminderBackEnd/actions/workflows/ci.yml/badge.svg)
 
@@ -32,7 +34,7 @@ original vanilla HTML/JS frontend is kept in `archive/frontend-vanilla/`.
 | Config   | `python-dotenv` |
 | Tests    | pytest, Starlette `TestClient` |
 | CI       | GitHub Actions |
-| Frontend | Lovable-built web app (current) · vanilla HTML/JS in `archive/frontend-vanilla/` |
+| Frontend | React + TypeScript (TanStack Start, Tailwind), built with Lovable, in `frontend/` · original vanilla HTML/JS in `archive/frontend-vanilla/` |
 
 ## Project structure
 
@@ -50,8 +52,11 @@ MedicationReminderBackEnd/
 │   ├── reminders_related/          # reminder CRUD
 │   ├── caregiver_related/          # invite links + caregiver/patient views
 │   ├── motivationtext_related/     # random messages + motivation_quotes.json
+│   ├── static/                     # built React app (git-ignored; made by the build script)
 │   └── tests/
-└── archive/frontend-vanilla/       # original plain HTML/JS frontend (still works)
+├── frontend/                       # React web app source (Lovable) — npm run dev
+├── scripts/build-frontend.sh       # builds frontend/ into backend/static/
+├── archive/frontend-vanilla/       # original plain HTML/JS frontend (still works)
 └── .github/workflows/ci.yml
 ```
 
@@ -71,20 +76,38 @@ python -c "import secrets; print(secrets.token_urlsafe(32))"
 uvicorn main:app --reload
 ```
 
-API: <http://127.0.0.1:8000> · interactive docs: <http://127.0.0.1:8000/docs>
+API: <http://127.0.0.1:8000> · interactive API docs: <http://127.0.0.1:8000/docs>
 
-The backend is an API only by default. To also serve the archived vanilla frontend from it,
-set `FRONTEND_DIR=../archive/frontend-vanilla` in `.env` and open the backend URL.
-The database (SQLite file) and tables are created automatically on first run.
+The database (SQLite file) and tables are created automatically on first run. Without a built
+frontend, `/` returns a small JSON status message.
 
 ### Frontend
 
-A deployed frontend (Lovable) must be allowed by CORS: set `CORS_ORIGINS` (comma-separated
-origins) and/or `CORS_ORIGIN_REGEX` on the host. Login is form-encoded (`username`,
-`password`); other requests use `Authorization: Bearer <token>`.
+The source is in `frontend/` (React + TypeScript, TanStack Start in SPA mode, Tailwind).
 
-To run the archived vanilla frontend with a separate static server (e.g. VS Code Live
-Server), serve `archive/frontend-vanilla/` on
+To run the whole app on one URL, build it into `backend/static/` (needs Node.js) and start the
+backend; then open <http://127.0.0.1:8000>. API routes (`/login`, `/medications/...`, `/docs`)
+take precedence, and page URLs like `/dashboard` fall back to the app:
+
+```bash
+./scripts/build-frontend.sh        # builds with the API on the same origin
+```
+
+To develop with hot reload against a local backend:
+
+```bash
+cd frontend && echo 'VITE_API_BASE_URL=http://127.0.0.1:8000' > .env.local && npm install && npm run dev
+```
+
+The dev server runs on `http://localhost:8080` (or 5173), both on the backend's default CORS
+allow-list. Without `VITE_API_BASE_URL` the dev app calls the deployed API. To host the
+frontend on a different domain, set `CORS_ORIGINS` (comma-separated) and/or
+`CORS_ORIGIN_REGEX` on the backend. Login is form-encoded (`username`, `password`); other
+requests use `Authorization: Bearer <token>`. Tests: `cd frontend && npm test`.
+
+To use the archived vanilla frontend instead, set `FRONTEND_DIR=../archive/frontend-vanilla` in
+`.env`, or serve it with a separate static server (e.g. VS Code Live Server):
+serve `archive/frontend-vanilla/` on
 port 5500 — the page then calls the API at `http://127.0.0.1:8000`, which is on the CORS
 allow-list:
 

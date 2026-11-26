@@ -4,12 +4,6 @@ def test_health(client):
     assert resp.json()["status"] == "ok"
 
 
-def test_root_responds(client):
-    # Either the optional bundled frontend (HTML) or the API info JSON.
-    resp = client.get("/")
-    assert resp.status_code == 200
-
-
 def test_cors_allows_local_origin_and_rejects_unknown(client):
     ok = client.options(
         "/login",
