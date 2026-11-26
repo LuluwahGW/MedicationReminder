@@ -3,7 +3,7 @@ import { getToken, setToken } from "@/lib/auth";
 
 // "" = same origin (the backend serves this app); otherwise an absolute URL. Set VITE_API_BASE_URL
 // at build time to override, e.g. "" for the bundled build or the URL of a deployed API.
-const configuredBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
+const configuredBase = import.meta.env.VITE_API_BASE_URL;
 export const API_BASE_URL = configuredBase ?? "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
@@ -15,7 +15,7 @@ export class ApiError extends Error {
 }
 
 export type Frequency = "ONCE" | "DAILY" | "WEEKLY" | "MONTHLY";
-export type User = { id?: number; name: string; email: string };
+export type User = { id?: number; name: string; email: string; email_reminders?: boolean };
 export type LoginResponse = { access_token: string; token_type: string; user_email: string };
 export type Medication = { id: number; user_id: number; name: string; dosage: string; archived: boolean };
 export type Reminder = {
@@ -102,7 +102,7 @@ export function loginUser(input: { email: string; password: string }) {
 }
 
 export const getMe = () => request<User>("/me");
-export const updateMe = (input: { name?: string; email?: string }) => request<User>("/users/me", { method: "PATCH", json: input });
+export const updateMe = (input: { name?: string; email?: string; email_reminders?: boolean }) => request<User>("/users/me", { method: "PATCH", json: input });
 export const deleteMe = () =>
   request<void>("/users/me", {
     method: "DELETE",

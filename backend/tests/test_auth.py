@@ -24,7 +24,7 @@ def test_register_and_login(client):
         json={"email": "new@example.com", "password": "Secret123", "name": "New"},
     )
     assert resp.status_code == 200
-    assert resp.json() == {"name": "New", "email": "new@example.com"}
+    assert resp.json() == {"name": "New", "email": "new@example.com", "email_reminders": True}
 
     resp = client.post(
         "/login", data={"username": "new@example.com", "password": "Secret123"}

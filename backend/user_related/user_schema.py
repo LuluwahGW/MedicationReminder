@@ -22,10 +22,12 @@ class UserCreate(BaseModel):
 class UserResponse(BaseModel):
     name : str
     email: EmailStr
+    email_reminders : bool = True
     
 class UserUpdate(BaseModel):
     name : str | None = None
     email: EmailStr | None = None
+    email_reminders : bool | None = None
     model_config = {"from_attributes": True}
 
 class UserLogin(BaseModel):

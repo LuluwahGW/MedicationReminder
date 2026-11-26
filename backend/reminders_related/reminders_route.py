@@ -47,8 +47,12 @@ def update_reminders(reminder_id : int, reminder_update : ReminderUpdate, db : S
     if not reminder:
         raise HTTPException(status_code=404, detail="Reminder not found")
     
-    for key, value in reminder_update.model_dump(exclude_unset=True).items(): #exclude_unset is only taking the value that the user sent (all null values except time) + items makes it inot a list []
+    changes = reminder_update.model_dump(exclude_unset=True) #exclude_unset is only taking the value that the user sent (all null values except time)
+    for key, value in changes.items():
         setattr(reminder, key, value) #setting attributes values (reminder.message = "take with food")
+
+    if "reminder_time" in changes or "frequency" in changes:
+        reminder.last_notified_at = None  # a changed schedule gets its email again
 
     db.commit()
     db.refresh(reminder)

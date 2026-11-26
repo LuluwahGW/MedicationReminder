@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import { ApiError, deleteMe, deleteMedication, listArchivedMedications, listMedications, updateMe } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 import { meQuery } from "@/lib/queries";
@@ -74,6 +75,15 @@ function AccountPage() {
     onError: (e) => toast.error(e.message),
   });
 
+  const emailReminders = useMutation({
+    mutationFn: (on: boolean) => updateMe({ email_reminders: on }),
+    onSuccess: (_data, on) => {
+      qc.invalidateQueries({ queryKey: ["me"] });
+      toast.success(on ? "Reminder emails are on" : "Reminder emails are off");
+    },
+    onError: (e) => toast.error(e.message),
+  });
+
   const remove = useMutation({
     mutationFn: deleteAccountEverything,
     onSuccess: async () => {
@@ -116,6 +126,21 @@ function AccountPage() {
               </Button>
             </form>
           )}
+        </section>
+
+        <section className="flex items-center justify-between gap-4 rounded-3xl border border-border bg-card p-6 shadow-soft">
+          <div>
+            <h2 className="text-xl font-semibold">Reminder emails</h2>
+            <p className="text-sm text-muted-foreground">
+              Get an email at {me.data?.email ?? "your address"} when a dose is due, even if the app is closed.
+            </p>
+          </div>
+          <Switch
+            aria-label="Send me reminder emails"
+            checked={me.data?.email_reminders ?? true}
+            disabled={!me.data || emailReminders.isPending}
+            onCheckedChange={(on) => emailReminders.mutate(on)}
+          />
         </section>
 
         <section className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-card p-6 shadow-soft">

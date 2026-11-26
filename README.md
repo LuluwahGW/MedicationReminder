@@ -17,6 +17,8 @@ kept in `archive/frontend-vanilla/`.
   to the authenticated owner.
 - **Reminders** — CRUD linked to a medication, with `ONCE` / `DAILY` / `WEEKLY` /
   `MONTHLY` frequency; a reminder can only be created against a medication you own.
+- **Email reminders** — a background loop in the API emails the user when a dose is due, once
+  per dose, even if the app is closed (users can switch it off on the Account page).
 - **Caregivers** — a patient creates a single-use invite link; the caregiver must sign in
   and accept before getting a read-only view of the patient's active medications.
 - **Motivational messages** — random message endpoint, seeded from a committed JSON file
@@ -116,6 +118,35 @@ allow-list:
 cd archive/frontend-vanilla && python -m http.server 5500 --bind 127.0.0.1
 ```
 
+### Email reminders
+
+The backend sends a reminder email when a dose is due. It is **off until email is configured**
+in `backend/.env` (see `.env.example`). Try it without an email account first:
+
+```bash
+# in backend/.env
+MAIL_BACKEND=console        # prints each reminder email in the server terminal
+```
+
+For real email, set the SMTP variables (for Gmail: `SMTP_HOST=smtp.gmail.com`, port 587,
+your address as `SMTP_USERNAME`, and an
+[app password](https://support.google.com/accounts/answer/185833) as `SMTP_PASSWORD`), then check them:
+
+```bash
+cd backend && ../.venv/bin/python -m reminders_related.delivery --send-test you@example.com
+```
+
+How it behaves:
+- Reminder times are wall-clock times with no timezone. They are compared with this
+  computer's local time, or `REMINDER_TIMEZONE` if set.
+- Each dose is emailed once (`reminders.last_notified_at`). Recurring reminders email again
+  at the next dose; editing a reminder's time or frequency resets it.
+- Nothing is sent for doses already marked taken, archived medications, or users who turned
+  reminder emails off. Doses missed by more than `REMINDER_GRACE_MINUTES` (default 60), for
+  example while the server was off, are skipped.
+- It only runs while the backend is running, in a single process. With several workers, run
+  the loop in just one of them.
+
 ### Docker
 
 ```bash
@@ -167,7 +198,6 @@ Protected routes require an `Authorization: Bearer <token>` header.
 
 ## Roadmap
 
-- Actually *deliver* reminders (background scheduler + email/push) — currently reminders
-  are only stored and queried.
+- Reminders by push notification or SMS, and an n8n workflow as an alternative delivery path.
 - Alembic migrations instead of `create_all`.
 - Move `/login` and auth helpers into a dedicated `auth` module.

@@ -1,6 +1,8 @@
 import os
 
 os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
+# Tests must never start the reminder loop or send real email, even if .env configures SMTP.
+os.environ["REMINDERS_ENABLED"] = "false"
 
 import pytest
 from fastapi.testclient import TestClient
@@ -59,3 +61,11 @@ def auth_headers(client):
     )
     token = resp.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture()
+def db(client):
+    """A database session on the same in-memory test DB the API uses."""
+    session = TestingSessionLocal()
+    yield session
+    session.close()

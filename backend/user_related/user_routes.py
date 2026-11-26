@@ -40,7 +40,8 @@ def update_user(user_update : UserUpdate, db : Session = Depends(get_db),current
             raise HTTPException(status_code=400,detail="Email already registered")
         
     for key , value in user_update.model_dump(exclude_unset=True).items():
-        setattr(current_user, key, value)    
+        if value is not None:
+            setattr(current_user, key, value)
 
     db.commit()
     db.refresh(current_user)

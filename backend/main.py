@@ -1,3 +1,5 @@
+import asyncio
+import contextlib
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -23,6 +25,7 @@ from medications_related import medication_route as medicationRoute
 from reminders_related import reminders_route as remindersRoute
 from user_related import user_routes as userRoute
 from motivationtext_related import motivationtext_route as motiveRoute
+from reminders_related import delivery as reminderDelivery
 
 
 @asynccontextmanager
@@ -38,7 +41,18 @@ async def lifespan(app: FastAPI):
             print(f"Loaded {added} motivation quote(s) from file.")
     finally:
         db.close()
+
+    # Email reminders run in the background while the server is up.
+    reminder_task = None
+    if reminderDelivery.reminders_enabled():
+        reminder_task = asyncio.create_task(reminderDelivery.run_reminder_loop())
+    else:
+        print("Email reminders are off (set SMTP_HOST, or MAIL_BACKEND=console, to turn them on).")
     yield
+    if reminder_task:
+        reminder_task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await reminder_task
 
 
 app = FastAPI(title="Medication Reminder API", lifespan=lifespan)
@@ -104,7 +118,12 @@ def login(form_data: OAuth2PasswordRequestForm = Depends(), db: Session = Depend
 
 @app.get("/me", tags=["Auth"])
 def read_current_user(current_user: models.User = Depends(get_current_user)):
-    return {"id": current_user.id, "email": current_user.email, "name": current_user.name}
+    return {
+        "id": current_user.id,
+        "email": current_user.email,
+        "name": current_user.name,
+        "email_reminders": current_user.email_reminders,
+    }
 
 
 # Serve the built React frontend (backend/static, produced by scripts/build-frontend.sh) from

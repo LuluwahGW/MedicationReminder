@@ -1,4 +1,4 @@
-from sqlalchemy import Column,String,Integer,func,ForeignKey,Boolean,DateTime
+from sqlalchemy import Column,String,Integer,func,ForeignKey,Boolean,DateTime,true
 from sqlalchemy.orm import relationship
 from sqlalchemy import Enum as SqlEnum
 import enum
@@ -29,8 +29,9 @@ class User(Base):
     password = Column(String(255), nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True),onupdate=func.now())
-    
-   
+    # Opt out of reminder emails without deleting the reminders.
+    email_reminders = Column(Boolean, nullable=False, default=True, server_default=true())
+
     medications = relationship("Medication", back_populates="user")
     reminders = relationship("Reminder", back_populates="user")
 
@@ -86,6 +87,8 @@ class Reminder(Base):
     frequency = Column(SqlEnum(FrequencyEnum), nullable=False,default=FrequencyEnum.ONCE)
     message = Column(String(100),nullable=False)
     isTaken = Column(Boolean, default=False)
+    # The scheduled dose (naive local wall-clock, like reminder_time) the last email was sent for.
+    last_notified_at = Column(DateTime)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True),onupdate=func.now())
 
