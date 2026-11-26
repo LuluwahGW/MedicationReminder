@@ -43,32 +43,25 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="Medication Reminder API", lifespan=lifespan)
 
-def _csv_env(name: str, default: list[str]) -> list[str]:
-    raw = os.getenv(name)
-    if not raw:
-        return default
+def _csv_env(name: str) -> list[str]:
+    raw = os.getenv(name) or ""
     return [item.strip() for item in raw.split(",") if item.strip()]
 
 
-# Browser origins allowed to call the API. Local dev defaults; set CORS_ORIGINS on the
-# host (comma-separated, e.g. your Lovable site URL) to allow a deployed frontend.
-# CORS_ORIGIN_REGEX optionally matches many origins (e.g. Lovable preview URLs).
-origins = _csv_env(
-    "CORS_ORIGINS",
-    [
-        "http://127.0.0.1:5500",  # VS Code Live Server (archived vanilla frontend)
-        "http://localhost:5500",
-        "http://localhost:8080",  # Vite dev server (frontend/)
-        "http://127.0.0.1:8080",
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-    ],
-)
+# Browser origins allowed to call the API.
+# - CORS_ORIGINS: comma-separated origins, e.g. the URL of a deployed frontend.
+# - CORS_ORIGIN_REGEX: one regex matching many origins (e.g. preview URLs).
+# - If neither is set (local development) any http://localhost / 127.0.0.1 port is allowed,
+#   so the Vite dev server works even when it falls back to another port.
+origins = _csv_env("CORS_ORIGINS")
+origin_regex = os.getenv("CORS_ORIGIN_REGEX") or None
+if not origins and not origin_regex:
+    origin_regex = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=origins,
-    allow_origin_regex=os.getenv("CORS_ORIGIN_REGEX") or None,
+    allow_origin_regex=origin_regex,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

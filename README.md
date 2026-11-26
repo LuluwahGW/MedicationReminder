@@ -99,8 +99,8 @@ To develop with hot reload (start the backend first):
 cd frontend && npm install && npm run dev
 ```
 
-The dev server runs on `http://localhost:8080` (or 5173), both on the backend's default CORS
-allow-list. By default the dev app calls the API at `http://127.0.0.1:8000`; set
+The dev server runs on `http://localhost:8080` (Vite picks the next free port if it is busy);
+with no CORS settings the backend accepts any `localhost` port. By default the dev app calls the API at `http://127.0.0.1:8000`; set
 `VITE_API_BASE_URL` to use another address. To host the
 frontend on a different domain, set `CORS_ORIGINS` (comma-separated) and/or
 `CORS_ORIGIN_REGEX` on the backend. Login is form-encoded (`username`, `password`); other
