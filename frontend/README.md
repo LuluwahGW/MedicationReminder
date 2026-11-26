@@ -1,7 +1,7 @@
 # Pill Time Gentle Nudge
 
 Web frontend for the Medication Reminder API (see the repository root README).
-Backend: https://medication-reminder-back-end.replit.app
+Backend: the FastAPI app in `../backend` (default API address `http://127.0.0.1:8000`).
 
 This project was built with [Lovable](https://lovable.dev).
 

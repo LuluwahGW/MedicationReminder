@@ -2,9 +2,9 @@
 import { getToken, setToken } from "@/lib/auth";
 
 // "" = same origin (the backend serves this app); otherwise an absolute URL. Set VITE_API_BASE_URL
-// at build time to override, e.g. "" for the bundled build or http://127.0.0.1:8000 for local dev.
+// at build time to override, e.g. "" for the bundled build or the URL of a deployed API.
 const configuredBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
-export const API_BASE_URL = configuredBase ?? "https://medication-reminder-back-end.replit.app";
+export const API_BASE_URL = configuredBase ?? "http://127.0.0.1:8000";
 
 export class ApiError extends Error {
   status: number;

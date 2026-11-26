@@ -1,6 +1,5 @@
 # Virtual environments
 .venv/
-.pythonlibs/
 venv/
 env/
 
@@ -25,8 +24,6 @@ __pycache__/
 .idea/
 .DS_Store
 
-# Replit Agent notes
-.agents/
 
 # Frontend: Lovable uses bun.lock; npm install creates this
 frontend/package-lock.json

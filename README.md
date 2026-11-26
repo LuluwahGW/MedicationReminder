@@ -93,14 +93,15 @@ take precedence, and page URLs like `/dashboard` fall back to the app:
 ./scripts/build-frontend.sh        # builds with the API on the same origin
 ```
 
-To develop with hot reload against a local backend:
+To develop with hot reload (start the backend first):
 
 ```bash
-cd frontend && echo 'VITE_API_BASE_URL=http://127.0.0.1:8000' > .env.local && npm install && npm run dev
+cd frontend && npm install && npm run dev
 ```
 
 The dev server runs on `http://localhost:8080` (or 5173), both on the backend's default CORS
-allow-list. Without `VITE_API_BASE_URL` the dev app calls the deployed API. To host the
+allow-list. By default the dev app calls the API at `http://127.0.0.1:8000`; set
+`VITE_API_BASE_URL` to use another address. To host the
 frontend on a different domain, set `CORS_ORIGINS` (comma-separated) and/or
 `CORS_ORIGIN_REGEX` on the backend. Login is form-encoded (`username`, `password`); other
 requests use `Authorization: Bearer <token>`. Tests: `cd frontend && npm test`.
@@ -123,19 +124,19 @@ docker build -t medication-reminder .
 docker run -p 8000:8000 -e SECRET_KEY=$(python -c "import secrets;print(secrets.token_urlsafe(32))") medication-reminder
 ```
 
-### Deploy on Replit
+### Deploying
 
-1. Create a Repl with **Import from GitHub** (Python 3.11). The included `.replit` file
-   installs dependencies and starts the app on port 8000.
-2. In **Secrets**, add `SECRET_KEY` (generate one with the command above).
-3. For data that survives restarts and redeploys, add Replit's **PostgreSQL** database and
-   make sure `DATABASE_URL` is set (Replit normally adds it). Without it the app falls back
-   to a local SQLite file, which may be wiped on redeploy.
-4. Run, then Deploy. Make sure the deployment also has `SECRET_KEY` and `DATABASE_URL`.
+Any host that can run a Python web process works (Render, Railway, Fly.io, a VPS, ...).
 
-Notes: `backend/requirements.txt` is the source of truth for dependencies. `pyproject.toml`,
-`uv.lock`, `.replit`, `replit.md` and `scripts/post-merge.sh` are maintained by Replit for
-deployment; keep the security floors in `requirements.txt` and `pyproject.toml` in step.
+- **Build:** `pip install -r backend/requirements.txt`
+- **Start:** `cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT`
+- **Environment variables:**
+  - `SECRET_KEY` (required) — signs login tokens.
+  - `DATABASE_URL` — use PostgreSQL for data that must survive restarts; the default SQLite
+    file is lost on hosts with an ephemeral disk.
+  - `CORS_ORIGINS` / `CORS_ORIGIN_REGEX` — only if the frontend is on a different domain.
+- **Frontend:** either host `frontend/` separately and build it with `VITE_API_BASE_URL` set to
+  the API's URL, or run `./scripts/build-frontend.sh` and let the backend serve it.
 
 ## Tests
 
