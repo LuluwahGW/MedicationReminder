@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException , status
 from sqlalchemy.orm import Session
-from database_utilis_related.models import User, CareGiver
+from database_utilis_related.models import User, CareGiver, CaregiverInvite, Reminder, Medication
 from database_utilis_related.utils import get_db , get_current_user
 from .user_schema import UserResponse, UserCreate, UserUpdate
 from database_utilis_related.utils import hash_password
@@ -49,11 +49,17 @@ def update_user(user_update : UserUpdate, db : Session = Depends(get_db),current
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(db : Session = Depends(get_db), current_user : User = Depends(get_current_user)):
+    # Delete everything that points at the user first (children before parents),
+    
+    uid = current_user.id
+    db.query(Reminder).filter(Reminder.user_id == uid).delete(synchronize_session=False)
+    db.query(Medication).filter(Medication.user_id == uid).delete(synchronize_session=False)
+    db.query(CaregiverInvite).filter(CaregiverInvite.patient_id == uid).delete(synchronize_session=False)
     #deleting links to any caregiver
     db.query(CareGiver).filter(
-        (CareGiver.user_id == current_user.id) |
-        (CareGiver.cg_id == current_user.id)
-    ).delete(synchronize_session=False) 
+        (CareGiver.user_id == uid) |
+        (CareGiver.cg_id == uid)
+    ).delete(synchronize_session=False)
 
     db.delete(current_user)
     db.commit()

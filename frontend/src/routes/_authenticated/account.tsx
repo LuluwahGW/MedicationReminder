@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
-import { ApiError, deleteMe, deleteMedication, listArchivedMedications, listMedications, updateMe } from "@/lib/api";
+import { deleteMe, updateMe } from "@/lib/api";
 import { setToken } from "@/lib/auth";
 import { meQuery } from "@/lib/queries";
 
@@ -30,21 +30,6 @@ export const Route = createFileRoute("/_authenticated/account")({
   }),
   component: AccountPage,
 });
-
-/**
- * The service can't delete an account that still has medications, so on a
- * server error we clear them (the user asked to delete everything) and retry.
- */
-async function deleteAccountEverything() {
-  try {
-    await deleteMe();
-  } catch (err) {
-    if (!(err instanceof ApiError) || err.status < 500) throw err;
-    const meds = [...(await listMedications()), ...(await listArchivedMedications())];
-    for (const m of meds) await deleteMedication(m.id);
-    await deleteMe();
-  }
-}
 
 function AccountPage() {
   const qc = useQueryClient();
@@ -85,7 +70,7 @@ function AccountPage() {
   });
 
   const remove = useMutation({
-    mutationFn: deleteAccountEverything,
+    mutationFn: deleteMe,
     onSuccess: async () => {
       await qc.cancelQueries();
       await navigate({ to: "/", replace: true });
