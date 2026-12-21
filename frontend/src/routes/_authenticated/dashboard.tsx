@@ -63,7 +63,7 @@ function Dashboard() {
           </Button>
         }
       >
-        <div className="mx-auto flex max-w-xl items-center gap-2 rounded-full border border-border bg-card p-1.5 shadow-lift">
+        <div className="mx-auto flex max-w-xl items-center gap-2 rounded-full border border-border bg-card p-1.5 text-card-foreground shadow-lift">
           <Search className="ml-3 size-4 shrink-0 text-muted-foreground" />
           <Input
             aria-label="Search medications"
