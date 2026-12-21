@@ -6,6 +6,7 @@ import database_utilis_related.models as models
 from database_utilis_related.models import Reminder, Medication
 from database_utilis_related.utils import get_db, get_current_user
 from .reminder_schema import ReminderCreate, ReminderRead, ReminderUpdate
+from .cleanup import cleanup_finished_reminders
 
 router = APIRouter(prefix="/reminders", tags=["Reminders"])
 
@@ -36,6 +37,7 @@ def create_reminder(reminder: ReminderCreate, db: Session = Depends(get_db), cur
 
 @router.get("/", response_model=List[ReminderRead])
 def get_reminders(db: Session = Depends(get_db), current_user: models.User = Depends(get_current_user)):
+    cleanup_finished_reminders(db, current_user.id)
     return db.query(Reminder).filter(Reminder.user_id == current_user.id).all()
 
 

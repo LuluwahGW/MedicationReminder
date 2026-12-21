@@ -9,6 +9,7 @@ import database_utilis_related.models as models
 from database_utilis_related.models import CaregiverStatus
 from caregiver_related import caregiver_schema
 from medications_related import medication_schema
+from reminders_related.cleanup import cleanup_finished_reminders
 
 router = APIRouter(prefix="/caregivers", tags=["Caregivers"])
 
@@ -154,6 +155,7 @@ def get_my_patients_with_medications(
     for link in caregiver_links:
         patient = db.query(models.User).filter_by(id=link.user_id).first()
         if patient:
+            cleanup_finished_reminders(db, patient.id)
             medications = db.query(models.Medication).filter_by(user_id=patient.id, archived=False).all()
             patients_with_meds.append({
                 "patient_id": patient.id,
@@ -176,5 +178,6 @@ def get_patient_medications(
     if not link:
         raise HTTPException(status_code=403, detail="Not authorized to view this patient's medications")
 
+    cleanup_finished_reminders(db, patient_id)
     medications = db.query(models.Medication).filter_by(user_id=patient_id, archived=False).all()
     return medications

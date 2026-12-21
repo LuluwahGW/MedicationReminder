@@ -44,7 +44,7 @@ def local_now() -> datetime:
     return datetime.now(_tz()).replace(tzinfo=None)
 
 
-def _db_time_to_local(dt: datetime | None) -> datetime | None:
+def db_time_to_local(dt: datetime | None) -> datetime | None:
     """Database timestamps (created_at/updated_at) are UTC; convert to naive local wall-clock."""
     if dt is None:
         return None
@@ -78,11 +78,11 @@ def last_occurrence(start: datetime, frequency: str, at: datetime) -> datetime |
     return dose
 
 
-def _is_taken(reminder: models.Reminder, dose: datetime) -> bool:
+def is_taken(reminder: models.Reminder, dose: datetime) -> bool:
     """Taken for this dose? (isTaken was set no earlier than EARLY_TAKE_WINDOW before it.)"""
     if not reminder.isTaken:
         return False
-    marked = _db_time_to_local(reminder.updated_at or reminder.created_at)
+    marked = db_time_to_local(reminder.updated_at or reminder.created_at)
     return marked is not None and marked >= dose - EARLY_TAKE_WINDOW
 
 
@@ -126,7 +126,7 @@ def send_due_reminders(db: Session, now: datetime | None = None, send=None) -> i
             continue
         if reminder.last_notified_at and reminder.last_notified_at >= dose:
             continue  # already emailed for this dose
-        if _is_taken(reminder, dose):
+        if is_taken(reminder, dose):
             continue
         subject, body = _compose(user, med, reminder, dose)
         try:

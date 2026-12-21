@@ -4,6 +4,7 @@ import database_utilis_related.models as models
 from database_utilis_related.utils import get_db, get_current_user
 from database_utilis_related.models import User
 from .medication_schema import MedicationCreate, MedicationOut, MedicationUpdate
+from reminders_related.cleanup import cleanup_finished_reminders
 router = APIRouter(prefix="/medications",tags=["Medications"])
 
 
@@ -32,11 +33,13 @@ def create_medication(med : MedicationCreate, db : Session = Depends(get_db), cu
 
 @router.get("/me",response_model=list[MedicationOut])
 def list_medications(current_user : User = Depends(get_current_user), db: Session = Depends(get_db)):
+    cleanup_finished_reminders(db, current_user.id)  # may move finished one-time meds to Archived
     meds = db.query(models.Medication).filter(models.Medication.user_id == current_user.id, models.Medication.archived == False).all()
     return meds
 
 @router.get("/archived",response_model=list[MedicationOut])
 def list_archived_medications(current_user : User = Depends(get_current_user), db: Session = Depends(get_db)):
+    cleanup_finished_reminders(db, current_user.id)
     meds = db.query(models.Medication).filter(models.Medication.user_id == current_user.id, models.Medication.archived == True).all()
     return meds
 

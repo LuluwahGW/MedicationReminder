@@ -17,6 +17,8 @@ kept in `archive/frontend-vanilla/`.
   to the authenticated owner.
 - **Reminders** — CRUD linked to a medication, with `ONCE` / `DAILY` / `WEEKLY` /
   `MONTHLY` frequency; a reminder can only be created against a medication you own.
+  A one-time reminder marked taken is cleared after its day ends (Undo works until then), and a
+  medication left with no reminders moves to Archived rather than being deleted.
 - **Email reminders** — a background loop in the API emails the user when a dose is due, once
   per dose, even if the app is closed (users can switch it off on the Account page).
 - **Caregivers** — a patient creates a single-use invite link; the caregiver must sign in
