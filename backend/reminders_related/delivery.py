@@ -86,6 +86,13 @@ def is_taken(reminder: models.Reminder, dose: datetime) -> bool:
     return marked is not None and marked >= dose - EARLY_TAKE_WINDOW
 
 
+def mark_taken(reminder: models.Reminder) -> None:
+    """Mark the current dose taken. Always stamps the time: for a repeating reminder isTaken may
+    already be True from an earlier dose, and without a fresh updated_at the new dose stays due."""
+    reminder.isTaken = True
+    reminder.updated_at = datetime.now(timezone.utc)
+
+
 # ---------------------------------------------------------------- delivery
 def _grace() -> timedelta:
     return timedelta(minutes=int(os.getenv("REMINDER_GRACE_MINUTES") or 60))

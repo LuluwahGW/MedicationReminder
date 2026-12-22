@@ -7,6 +7,7 @@ from database_utilis_related.models import Reminder, Medication
 from database_utilis_related.utils import get_db, get_current_user
 from .reminder_schema import ReminderCreate, ReminderRead, ReminderUpdate
 from .cleanup import cleanup_finished_reminders
+from .delivery import mark_taken
 
 router = APIRouter(prefix="/reminders", tags=["Reminders"])
 
@@ -52,6 +53,9 @@ def update_reminders(reminder_id : int, reminder_update : ReminderUpdate, db : S
     changes = reminder_update.model_dump(exclude_unset=True) #exclude_unset is only taking the value that the user sent (all null values except time)
     for key, value in changes.items():
         setattr(reminder, key, value) #setting attributes values (reminder.message = "take with food")
+
+    if changes.get("isTaken"):
+        mark_taken(reminder)  # records when, so a repeating reminder's new dose counts as taken
 
     if "reminder_time" in changes or "frequency" in changes:
         reminder.last_notified_at = None  # a changed schedule gets its email again

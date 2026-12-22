@@ -14,8 +14,8 @@ Tick a box (`[ ]` → `[x]`) when a step is done. GitHub shows these as checkbox
 
 - [x] Gmail SMTP set up; `--send-test` email arrived
 - [x] Real reminder email arrives at its scheduled time
-- [ ] Merge `feat/lovable-frontend` into `master` and push
-- [ ] Update the `docs/` PDF and DOCX (remove Replit, add email reminders and MCP)
+- [x] Merge `feat/lovable-frontend` into `master` and push
+- [x] Update the `docs/` PDF and DOCX (remove Replit, add email reminders and MCP)
 
 ## 2. MCP server (local)
 

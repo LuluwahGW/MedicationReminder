@@ -1,3 +1,8 @@
+from datetime import datetime, timedelta, timezone
+
+import database_utilis_related.models as models
+
+
 def _med(client, headers):
     return client.post(
         "/medications/", json={"name": "Aspirin", "dosage": "100mg"}, headers=headers
@@ -59,6 +64,28 @@ def test_reminder_rejects_medication_of_another_user(client, auth_headers):
         headers=auth_headers,
     )
     assert resp.status_code == 404
+
+
+def test_marking_a_daily_reminder_taken_again_the_next_day_counts(client, auth_headers, db):
+    med = client.post("/medications/", json={"name": "Vitamin D", "dosage": "1"}, headers=auth_headers).json()
+    reminder = client.post(
+        "/reminders/",
+        json={"medication_id": med["id"], "name": "Daily", "reminder_time": "2026-01-01T08:00:00",
+              "frequency": "DAILY", "message": "x"},
+        headers=auth_headers,
+    ).json()
+    client.patch(f"/reminders/{reminder['id']}", json={"isTaken": True}, headers=auth_headers)
+
+    # Pretend that was two days ago: isTaken is still True, but for an old dose.
+    old = datetime.now(timezone.utc) - timedelta(days=2)
+    row = db.get(models.Reminder, reminder["id"])
+    row.updated_at = old
+    db.commit()
+
+    client.patch(f"/reminders/{reminder['id']}", json={"isTaken": True}, headers=auth_headers)
+    db.expire_all()
+    stamped = db.get(models.Reminder, reminder["id"]).updated_at
+    assert stamped.replace(tzinfo=timezone.utc) > old + timedelta(days=1)
 
 
 def test_motivation_random_returns_a_quote(client):
