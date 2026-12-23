@@ -21,6 +21,8 @@ kept in `archive/frontend-vanilla/`.
   medication left with no reminders moves to Archived rather than being deleted.
 - **Email reminders** — a background loop in the API emails the user when a dose is due, once
   per dose, even if the app is closed (users can switch it off on the Account page).
+- **AI assistant (MCP)** — Claude (or any MCP client) can list your medications and reminders
+  and mark a dose as taken.
 - **Caregivers** — a patient creates a single-use invite link; the caregiver must sign in
   and accept before getting a read-only view of the patient's active medications.
 - **Motivational messages** — random message endpoint, seeded from a committed JSON file
@@ -46,6 +48,7 @@ kept in `archive/frontend-vanilla/`.
 MedicationReminderBackEnd/
 ├── backend/
 │   ├── main.py                     # app factory, lifespan, /login, /me, health
+│   ├── mcpServer.py                # MCP server for AI assistants (stdio)
 │   ├── requirements.txt
 │   ├── Dockerfile
 │   ├── pytest.ini
@@ -148,6 +151,27 @@ How it behaves:
   example while the server was off, are skipped.
 - It only runs while the backend is running, in a single process. With several workers, run
   the loop in just one of them.
+
+### AI assistant (MCP)
+
+`backend/mcpServer.py` is an [MCP](https://modelcontextprotocol.io) server. It lets an AI
+assistant such as Claude Code work with your medications in plain language ("which reminders
+are due?", "I took my Vitamin D").
+
+| Tool | What it does |
+|---|---|
+| `whoami` | Shows which account the server is using |
+| `list_medications` | Your medications (archived ones on request) |
+| `list_reminders` | Each reminder with the status of its current dose: taken, due or upcoming |
+| `mark_taken` | Marks the current dose taken, like the Taken button (the only tool that changes data) |
+
+It runs locally over stdio: the assistant starts it as a subprocess, so nothing is exposed on
+the network. It uses the same database and rules as the API. Choose the account with
+`MEDREMINDER_USER_EMAIL`. To connect it to Claude Code, run from the repository root:
+
+```bash
+claude mcp add medication-reminder -e MEDREMINDER_USER_EMAIL=you@example.com -- "$PWD/.venv/bin/python" "$PWD/backend/mcpServer.py"
+```
 
 ### Docker
 

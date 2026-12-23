@@ -19,14 +19,16 @@ Tick a box (`[ ]` → `[x]`) when a step is done. GitHub shows these as checkbox
 
 ## 2. MCP server (local)
 
-- [ ] `backend/mcp_server.py` with the `mcp` Python SDK, stdio transport
-- [ ] Read tools: `list_medications`, `upcoming_doses`, `list_reminders`
-- [ ] Write tool: `mark_taken` (same "taken" rule as the app)
-- [ ] Pick the user from a token in an env var
+- [x] `backend/mcpServer.py` with the `mcp` Python SDK, stdio transport
+- [x] Read tools: `list_medications`, `list_reminders`
+- [ ] Read tool: `upcoming_doses` (optional)
+- [x] Write tool: `mark_taken` (same "taken" rule as the app)
+- [x] Pick the user with `MEDREMINDER_USER_EMAIL`
 - [ ] Test with MCP Inspector (`npx @modelcontextprotocol/inspector`)
-- [ ] Connect to Claude Code with `claude mcp add`
-- [ ] Tests for the tools
-- [ ] README section with a screenshot of Claude using it
+- [x] Connect to Claude Code with `claude mcp add`
+- [x] Tests for the tools
+- [x] README section
+- [ ] Screenshot of Claude using it in the README
 
 ## 3. Deploy
 
