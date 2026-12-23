@@ -7,7 +7,7 @@ React frontend (built with Lovable). Everything lives in this repository: the AP
 on the same URL as the API (see Getting started). The original vanilla HTML/JS frontend is
 kept in `archive/frontend-vanilla/`.
 
-![status](https://github.com/LuluwahGW/MedicationReminderBackEnd/actions/workflows/ci.yml/badge.svg)
+![status](https://github.com/LuluwahGW/MedicationReminder/actions/workflows/ci.yml/badge.svg)
 
 ## Features
 
@@ -45,7 +45,7 @@ kept in `archive/frontend-vanilla/`.
 ## Project structure
 
 ```
-MedicationReminderBackEnd/
+MedicationReminder/
 ├── backend/
 │   ├── main.py                     # app factory, lifespan, /login, /me, health
 │   ├── mcpServer.py                # MCP server for AI assistants (stdio)
