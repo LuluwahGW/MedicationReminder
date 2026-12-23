@@ -1,9 +1,5 @@
 """Clear away one-time reminders that are finished.
 
-A ONCE reminder that was marked taken is deleted after the day it belongs to is over: the
-later of its scheduled day and the day it was marked taken, in local time. Until midnight it
-stays visible, so the Undo button still works.
-
 A medication left with no reminders by this is archived, not deleted, so the user can restore
 it from the Archived tab. Medications that never had a reminder are not touched.
 
