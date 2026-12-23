@@ -66,6 +66,28 @@ def test_reminder_rejects_medication_of_another_user(client, auth_headers):
     assert resp.status_code == 404
 
 
+
+def test_reminder_cannot_be_moved_to_another_users_medication(client, auth_headers):
+    mine = _med(client, auth_headers)
+    reminder = client.post(
+        "/reminders/",
+        json={"medication_id": mine["id"], "name": "x", "reminder_time": "2026-09-12T08:00:00",
+              "frequency": "ONCE", "message": "x"},
+        headers=auth_headers,
+    ).json()
+
+    client.post("/users/register", json={"email": "other@example.com", "password": "Secret123", "name": "O"})
+    token = client.post(
+        "/login", data={"username": "other@example.com", "password": "Secret123"}
+    ).json()["access_token"]
+    other_med = _med(client, {"Authorization": f"Bearer {token}"})
+
+    resp = client.patch(f"/reminders/{reminder['id']}", json={"medication_id": other_med["id"]}, headers=auth_headers)
+    assert resp.status_code == 404
+
+    unchanged = client.get("/reminders/", headers=auth_headers).json()[0]
+    assert unchanged["medication_id"] == mine["id"]
+
 def test_marking_a_daily_reminder_taken_again_the_next_day_counts(client, auth_headers, db):
     med = client.post("/medications/", json={"name": "Vitamin D", "dosage": "1"}, headers=auth_headers).json()
     reminder = client.post(

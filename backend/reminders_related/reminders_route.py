@@ -51,6 +51,16 @@ def update_reminders(reminder_id : int, reminder_update : ReminderUpdate, db : S
         raise HTTPException(status_code=404, detail="Reminder not found")
     
     changes = reminder_update.model_dump(exclude_unset=True) #exclude_unset is only taking the value that the user sent (all null values except time)
+
+    # Moving a reminder to another medication: that medication must belong to the caller too.
+    if "medication_id" in changes:
+        med = db.query(Medication).filter(
+            Medication.id == changes["medication_id"],
+            Medication.user_id == current_user.id,
+        ).first()
+        if not med:
+            raise HTTPException(status_code=404, detail="Medication not found")
+
     for key, value in changes.items():
         setattr(reminder, key, value) #setting attributes values (reminder.message = "take with food")
 
